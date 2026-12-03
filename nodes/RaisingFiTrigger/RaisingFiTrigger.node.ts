@@ -1,4 +1,5 @@
 import type { IDataObject, IHookFunctions, INodeType, INodeTypeDescription, IWebhookFunctions, IWebhookResponseData } from 'n8n-workflow'
+import { NodeConnectionTypes } from 'n8n-workflow'
 import { filterProperties, filtersToQuery } from '../RaisingFi/filters'
 
 const BASE_URL = 'https://raising.fi'
@@ -11,13 +12,14 @@ export class RaisingFiTrigger implements INodeType {
   description: INodeTypeDescription = {
     displayName: 'Raising.fi Trigger',
     name: 'raisingFiTrigger',
-    icon: 'file:raisingfi.svg',
+    icon: { light: 'file:raisingfi.svg', dark: 'file:raisingfi.dark.svg' },
     group: ['trigger'],
     version: 1,
+    subtitle: 'New funding round',
     description: 'Starts the workflow when a startup matching your filters announces a funding round',
     defaults: { name: 'Raising.fi Trigger' },
     inputs: [],
-    outputs: ['main'],
+    outputs: [NodeConnectionTypes.Main],
     credentials: [{ name: 'raisingFiApi', required: true }],
     webhooks: [{ name: 'default', httpMethod: 'POST', responseMode: 'onReceived', path: 'webhook' }],
     properties: [
@@ -66,7 +68,9 @@ export class RaisingFiTrigger implements INodeType {
               url: `${BASE_URL}/api/v1/hooks/${encodeURIComponent(String(data.hookId))}`,
               json: true,
             })
-          } catch {
+          } catch (error) {
+            // Keep the hook id so n8n can retry the removal; surface why it failed.
+            this.logger.warn(`Raising.fi: could not remove webhook subscription ${String(data.hookId)}: ${(error as Error).message}`)
             return false
           }
           delete data.hookId

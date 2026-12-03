@@ -1,5 +1,5 @@
-import type { IDataObject, IExecuteFunctions, INodeExecutionData, INodeType, INodeTypeDescription } from 'n8n-workflow'
-import { NodeOperationError } from 'n8n-workflow'
+import type { IDataObject, IExecuteFunctions, INodeExecutionData, INodeType, INodeTypeDescription, JsonObject } from 'n8n-workflow'
+import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow'
 import { filterProperties, filtersToQuery } from './filters'
 
 const BASE_URL = 'https://raising.fi'
@@ -8,14 +8,14 @@ export class RaisingFi implements INodeType {
   description: INodeTypeDescription = {
     displayName: 'Raising.fi',
     name: 'raisingFi',
-    icon: 'file:raisingfi.svg',
+    icon: { light: 'file:raisingfi.svg', dark: 'file:raisingfi.dark.svg' },
     group: ['transform'],
     version: 1,
     subtitle: '={{$parameter["operation"]}}',
     description: 'Startup funding rounds, company funding lookups and Decision Makers from Raising.fi',
     defaults: { name: 'Raising.fi' },
-    inputs: ['main'],
-    outputs: ['main'],
+    inputs: [NodeConnectionTypes.Main],
+    outputs: [NodeConnectionTypes.Main],
     usableAsTool: true,
     credentials: [{ name: 'raisingFiApi', required: true }],
     properties: [
@@ -46,6 +46,7 @@ export class RaisingFi implements INodeType {
         type: 'number',
         typeOptions: { minValue: 1, maxValue: 10 },
         default: 5,
+        description: 'Max number of results to return',
         displayOptions: { show: { operation: ['getDecisionMakers'] } },
       },
       {
@@ -60,7 +61,8 @@ export class RaisingFi implements INodeType {
         name: 'raisesLimit',
         type: 'number',
         typeOptions: { minValue: 1, maxValue: 100 },
-        default: 20,
+        default: 50,
+        description: 'Max number of results to return',
         displayOptions: { show: { operation: ['listRaises'] } },
       },
       ...filterProperties.map((p) => ({ ...p, displayOptions: { show: { operation: ['listRaises'] } } })),
@@ -109,7 +111,8 @@ export class RaisingFi implements INodeType {
           out.push({ json: { error: (error as Error).message }, pairedItem: i })
           continue
         }
-        throw error
+        if (error instanceof NodeOperationError || error instanceof NodeApiError) throw error
+        throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i })
       }
     }
     return [out]

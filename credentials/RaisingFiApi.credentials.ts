@@ -1,8 +1,9 @@
-import type { IAuthenticateGeneric, ICredentialTestRequest, ICredentialType, INodeProperties } from 'n8n-workflow'
+import type { IAuthenticateGeneric, ICredentialTestRequest, ICredentialType, Icon, INodeProperties } from 'n8n-workflow'
 
 export class RaisingFiApi implements ICredentialType {
   name = 'raisingFiApi'
   displayName = 'Raising.fi API'
+  icon: Icon = { light: 'file:raisingfi.svg', dark: 'file:raisingfi.dark.svg' }
   documentationUrl = 'https://raising.fi/data-api'
   properties: INodeProperties[] = [
     {
