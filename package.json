@@ -1,0 +1,53 @@
+{
+  "name": "n8n-nodes-raisingfi",
+  "version": "0.1.1",
+  "description": "Raising.fi nodes for n8n: new startup funding rounds, company funding lookups and Decision Makers.",
+  "keywords": [
+    "n8n-community-node-package",
+    "funding",
+    "startups",
+    "sales",
+    "lead generation",
+    "raising.fi"
+  ],
+  "license": "MIT",
+  "homepage": "https://raising.fi/data-api",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/L3afy/n8n-nodes-raisingfi.git"
+  },
+  "bugs": {
+    "url": "https://github.com/L3afy/n8n-nodes-raisingfi/issues"
+  },
+  "author": {
+    "name": "Raising.fi",
+    "email": "hello@raising.fi"
+  },
+  "main": "index.js",
+  "scripts": {
+    "build": "tsc && node -e \"require('fs').cpSync('nodes/RaisingFi/raisingfi.svg','dist/nodes/RaisingFi/raisingfi.svg');require('fs').cpSync('nodes/RaisingFi/raisingfi.svg','dist/nodes/RaisingFiTrigger/raisingfi.svg')\"",
+    "prepublishOnly": "npm run build"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/RaisingFiApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/RaisingFi/RaisingFi.node.js",
+      "dist/nodes/RaisingFiTrigger/RaisingFiTrigger.node.js"
+    ]
+  },
+  "devDependencies": {
+    "n8n-workflow": "^1.82.0",
+    "typescript": "^5.6.0"
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  }
+}
