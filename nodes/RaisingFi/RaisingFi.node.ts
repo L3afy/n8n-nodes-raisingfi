@@ -41,12 +41,12 @@ export class RaisingFi implements INodeType {
         displayOptions: { show: { operation: ['getCompany', 'getDecisionMakers'] } },
       },
       {
-        displayName: 'Limit',
-        name: 'limit',
+        displayName: 'Max Decision Makers',
+        name: 'peopleCount',
         type: 'number',
         typeOptions: { minValue: 1, maxValue: 10 },
         default: 5,
-        description: 'Max number of results to return',
+        description: 'How many people to return, most senior first',
         displayOptions: { show: { operation: ['getDecisionMakers'] } },
       },
       {
@@ -74,6 +74,8 @@ export class RaisingFi implements INodeType {
     const out: INodeExecutionData[] = []
     for (let i = 0; i < items.length; i++) {
       const operation = this.getNodeParameter('operation', i) as string
+      const domain = operation === 'listRaises' ? '' : String(this.getNodeParameter('domain', i)).trim()
+      if (operation !== 'listRaises' && !domain) throw new NodeOperationError(this.getNode(), 'Company domain is required', { itemIndex: i })
       try {
         if (operation === 'listRaises') {
           const qs = { ...filtersToQuery((name) => this.getNodeParameter(name, i, '')), limit: String(this.getNodeParameter('raisesLimit', i)) }
@@ -85,8 +87,6 @@ export class RaisingFi implements INodeType {
           for (const raise of res.data ?? []) out.push({ json: raise, pairedItem: i })
           continue
         }
-        const domain = String(this.getNodeParameter('domain', i)).trim()
-        if (!domain) throw new NodeOperationError(this.getNode(), 'Company domain is required', { itemIndex: i })
         if (operation === 'getCompany') {
           const res = (await this.helpers.httpRequestWithAuthentication.call(this, 'raisingFiApi', {
             url: `${BASE_URL}/api/v1/companies/${encodeURIComponent(domain)}`,
@@ -97,7 +97,7 @@ export class RaisingFi implements INodeType {
           const res = (await this.helpers.httpRequestWithAuthentication.call(this, 'raisingFiApi', {
             url: `${BASE_URL}/api/v1/companies/${encodeURIComponent(domain)}/decision-makers`,
             qs: {
-              limit: String(this.getNodeParameter('limit', i)),
+              limit: String(this.getNodeParameter('peopleCount', i)),
               requireCompanyEmail: String(this.getNodeParameter('requireCompanyEmail', i)),
             },
             json: true,
@@ -111,7 +111,6 @@ export class RaisingFi implements INodeType {
           out.push({ json: { error: (error as Error).message }, pairedItem: i })
           continue
         }
-        if (error instanceof NodeOperationError || error instanceof NodeApiError) throw error
         throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i })
       }
     }
